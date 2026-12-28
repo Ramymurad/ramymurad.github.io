@@ -1,0 +1,21 @@
+(() => {
+ const toggle=document.querySelector('.nav-toggle'),nav=document.querySelector('#nav');
+ const closeMenu=()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Open navigation')};
+ toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation')});
+ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+ const cards=[...document.querySelectorAll('.gallery-card')],more=document.getElementById('show-photos');
+ let expanded=false,active=0,returnFocus=null;
+ more.addEventListener('click',()=>{expanded=!expanded;document.querySelectorAll('.more-photo').forEach(x=>x.hidden=!expanded);more.setAttribute('aria-expanded',String(expanded));more.innerHTML=expanded?'Show fewer photographs <span aria-hidden="true">−</span>':'View more photographs <span aria-hidden="true">＋</span>'});
+ const dialog=document.getElementById('lightbox'),img=document.getElementById('lightbox-img'),title=document.getElementById('lightbox-title'),count=document.getElementById('lightbox-count');
+ const render=()=>{const card=cards[active],source=card.querySelector('img');img.src=source.src;img.alt=source.alt;title.textContent=card.querySelector('.gallery-caption').firstChild.textContent.trim();count.textContent=(active+1)+' / '+cards.length;};
+ cards.forEach((c,i)=>c.addEventListener('click',()=>{active=i;returnFocus=c;render();dialog.showModal();document.getElementById('close-lightbox').focus()}));
+ const step=n=>{active=(active+n+cards.length)%cards.length;render()};
+ document.getElementById('prev-photo').addEventListener('click',()=>step(-1));
+ document.getElementById('next-photo').addEventListener('click',()=>step(1));
+ document.getElementById('close-lightbox').addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+ dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='ArrowRight'){e.preventDefault();step(1)}});
+ dialog.addEventListener('close',()=>returnFocus?.focus());
+ document.getElementById('print-profile').addEventListener('click',()=>window.print());
+})();
